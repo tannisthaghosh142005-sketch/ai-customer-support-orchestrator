@@ -1,0 +1,36 @@
+# docker-compose.yml (training + serving)
+version: '3.8'
+services:
+  # Training environment
+  training:
+    build:
+      context: .
+      dockerfile: Dockerfile.training
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+    environment:
+      - CUDA_VISIBLE_DEVICES=0,1
+    command: python src/training/train_all.py
+
+  # Model serving (Triton Inference Server)
+  triton:
+    image: nvcr.io/nvidia/tritonserver:23.10-py3
+    volumes:
+      - ./models/triton:/models
+    ports:
+      - "8001:8001"
+    command: tritonserver --model-repository=/models
+
+  # FastAPI orchestrator
+  orchestrator:
+    build: .
+    ports:
+      - "8000:8000"
+    depends_on:
+      - triton
+      - redis
+    environment:
+      - INTENT_MODEL_PATH=/models/intent_classifier
+      - PLANNER_MODEL_PATH=/models/planner
+      - TRITON_URL=http://triton:8001
