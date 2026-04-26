@@ -50,7 +50,9 @@ Instead of relying on a single dataset, this system combines multiple sources to
 
 👉 This makes the orchestrator closer to **production-grade customer support systems**.
 
-
+### 📌 Note
+Datasets are not included in this repository due to size constraints.  
+Please download them from the links above and place them in the `/data` folder.
 ## 💡 Example Queries
 
 * Where is my order?
